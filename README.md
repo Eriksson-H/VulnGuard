@@ -1,5 +1,65 @@
 # VulnGuard
 
-## VulnGuard is a Bash script that searches for known software vulnerabilities using SICA KEV API.
+VulnGuard is a Bash script designed to search for known
+software vulnerabilities using the CISA Known Exploited
+Vulnerabilities (KEV) Catalog.
 
-## The projekt is under development.
+> Project status: Under development
+
+## Usage
+
+Run the script from the project directory.
+
+```bash
+./vulnguard.sh
+```
+
+The current implementation displays a welcome message
+when executed without arguments.
+
+## Command-Line Options
+
+| Option | Description |
+|--------|-------------|
+| `--help` | Display help information |
+| `--version` | Display the current script version |
+
+The script currently accepts a maximum of one argument.
+
+### Display help information
+
+```bash
+./vulnguard.sh --help
+```
+
+### Display version information
+
+```bash
+./vulnguard.sh --version
+```
+
+## Example Output
+
+```text
+VulnGuard v0.1.0
+
+A Bash-based vulnerability lookup tool.
+
+Usage: ./vulnguard.sh [OPTION]
+
+Options:
+  --help       Display help information
+  --version    Display script version
+
+Without arguments, display a welcome message.
+```
+
+## Exit Codes
+
+| Exit code | Description |
+|-----------|-------------|
+| `0` | Successful execution |
+| `2` | Invalid command-line usage |
+
+Error messages are written to standard error (stderr).
+Normal output is written to standard output (stdout).
