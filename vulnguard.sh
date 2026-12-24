@@ -4,6 +4,8 @@
 SCRIPT_NAME="VulnGuard"
 VERSION="0.1.0"
 
+echo $1
+
 # Display script version
 show_version() {
     echo "$SCRIPT_NAME v$VERSION"
