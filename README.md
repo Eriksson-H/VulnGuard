@@ -6,6 +6,9 @@ Vulnerabilities (KEV) Catalog.
 
 > Project status: Under development
 
+For more information about the project's long-term goals
+and future development, see [VISION.md](VISION.md).
+
 ## Usage
 
 Run the script from the project directory.
