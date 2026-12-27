@@ -66,3 +66,19 @@ Without arguments, display a welcome message.
 
 Error messages are written to standard error (stderr).
 Normal output is written to standard output (stdout).
+
+## Agent Skills
+
+VulnGuard includes two reusable Agent Skills to support
+AI-assisted development and human verification.
+
+| Skill | Purpose |
+|-------|---------|
+| [Security Review](skills/security-review/SKILL.md) | Review Bash code for potential security risks. |
+| [Test Verification](skills/test-verification/SKILL.md) | Verify functionality, acceptance criteria and test results. |
+
+Both skills are configured through `opencode.json`
+and follow the project guidelines in [AGENTS.md](AGENTS.md).
+
+All findings and test results require independent
+developer verification.
