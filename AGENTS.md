@@ -8,17 +8,17 @@ against the CISA Known Exploited Vulnerabilities (KEV) Catalog.
 The goal is to identify potential vulnerabilities and generate
 a readable text report.
 
-Read `README.md` and the relevant project files before making changes.
-Read `VISION.md` when available.
+Read `README.md`, `VISION.md` and relevant project files
+before making changes.
 
 ## Project Structure
 
 - `vulnguard.sh` – Main Bash script.
 - `README.md` – Project documentation and usage.
 - `AGENTS.md` – Instructions for AI agents.
-- `VISION.md` – Long-term project goals (planned).
+- `VISION.md` – Long-term project goals and direction.
 - `opencode.json` – OpenCode permissions and restrictions.
-- `skills/` – Reusable Agent Skills (planned).
+- `skills/` – Reusable Agent Skills for security reviews and test verification.
 - `.github/workflows/security.yml` – Automated security checks.
 - `screenshots/` – Screenshots and testing evidence.
 
@@ -109,17 +109,26 @@ For all changes:
 
 ## Agent Skills
 
-Two reusable Agent Skills are planned for this project.
+The following reusable Agent Skills are available
+in the `skills/` directory:
 
-- Security Review – Review code for security issues.
-- Test Verification – Verify functionality and acceptance criteria.
+- `security-review` – Perform static security reviews
+  of Bash scripts and identify potential security risks.
+- `test-verification` – Verify functionality, acceptance
+  criteria and test results through actual testing.
 
-Once implemented, apply the relevant skills before opening
-a pull request.
+### Usage
 
-- Read the instructions in the relevant `SKILL.md` files.
-- Report findings and explain how they were verified.
-- Mark checks that do not apply as N/A and explain why.
+- Load the relevant skills using the built-in skill tool.
+- Follow the instructions in the corresponding `SKILL.md`.
+- When both skills apply, run `security-review` before
+  `test-verification` to review the code before execution.
+- Apply `security-review` when creating or modifying Bash scripts.
+- Apply `test-verification` before reporting a task as complete
+  or preparing a pull request.
+- Document which skills were applied, their findings and how
+  the results were verified in the pull request.
+- Mark non-applicable checks as N/A and explain why.
 - If a skill conflicts with the instructions in `AGENTS.md`,
   follow `AGENTS.md`.
 
