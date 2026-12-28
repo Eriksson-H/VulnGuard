@@ -6,23 +6,24 @@ VERSION="0.1.0"
 
 # Display script version
 show_version() {
-    echo "$SCRIPT_NAME v$VERSION"
+    printf '%s v%s\n' "$SCRIPT_NAME" "$VERSION"
 }
 
 # Display help information
 show_help() {
-    show_version
-    echo ""
-    echo "A Bash-based vulnerability lookup tool."
-    echo ""
-    echo "Usage: ./vulnguard.sh [OPTION]"
-    echo ""
-    echo "Options:"
-    echo "  --help       Display help information"
-    echo "  --version    Display script version"
-    echo ""
-    echo "Without arguments, display a welcome message."
-    echo ""
+    show_version || return 1
+    printf '%s\n' \
+        "" \
+        "A Bash-based vulnerability lookup tool." \
+        "" \
+        "Usage: ./vulnguard.sh [OPTION]" \
+        "" \
+        "Options:" \
+        "  --help       Display help information" \
+        "  --version    Display script version" \
+        "" \
+        "Without arguments, display a welcome message." \
+        ""
 }
 
 # Main
@@ -36,22 +37,22 @@ fi
 
 # Preserve existing default behavior
 if [[ $# -eq 0 ]]; then
-    echo "Welcome to $SCRIPT_NAME!"
+    printf 'Welcome to %s!\n' "$SCRIPT_NAME" || exit 1
     exit 0
 fi
 
 # Handle command-line options
 case "$1" in
     --help)
-        show_help
+        show_help || exit 1
         exit 0
         ;;
     --version)
-        show_version
+        show_version || exit 1
         exit 0
         ;;
     *)
-        echo "Error: Unknown argument: $1" >&2
+        echo "Error: Unknown argument." >&2
         echo "Use --help for usage information." >&2
         exit 2
         ;;
