@@ -1,89 +1,44 @@
 #!/bin/bash
+# VulnGuard: check installed Kali packages against CISA KEV.
+set -o pipefail
+shopt -s lastpipe   # Keep variables set by the final loop in a pipeline.
+umask 077
+export LC_ALL=C
+VERSION="0.2.0"
+URL="https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 
-# Script information
-SCRIPT_NAME="VulnGuard"
-VERSION="0.1.0"
-
-# Display script version
-show_version() {
-    printf '%s v%s\n' "$SCRIPT_NAME" "$VERSION"
-}
-
-# Display help information
-show_help() {
-    show_version || return 1
-    printf '%s\n' \
-        "" \
-        "A Bash-based vulnerability lookup tool." \
-        "" \
-        "Usage: ./vulnguard.sh [OPTION]" \
-        "" \
-        "Options:" \
-        "  --help       Display help information" \
-        "  --version    Display script version" \
-        "" \
-        "Without arguments, display a welcome message." \
-        ""
-}
-
-# Display error message and exit
 fail() {
     printf 'Error: %s\n' "$1" >&2
     exit "${2:-1}"
 }
 
-# Check required commands
-require_commands() {
-    local tool
-    for tool in "$@"; do
-        command -v "$tool" >/dev/null || fail "Missing command: $tool"
-    done
+show_version() {
+    printf 'VulnGuard v%s\n' "$VERSION"
 }
 
-# Verify operating system
-check_environment() {
-    local line
-    [[ -r /etc/os-release ]] || fail "Cannot read operating system information."
-
-    while IFS= read -r line; do
-        case $line in
-            ID=kali|'ID="kali"'|"ID='kali'") return 0 ;;
-        esac
-    done < /etc/os-release
-
-    fail "This version supports Kali Linux only."
+show_help() {
+    show_version || return 1
+    printf '%s\n' "Usage: ./vulnguard.sh [OPTION]" \
+        "  --help       Display help" \
+        "  --version    Display version" \
+        "Run without options to check Kali packages against CISA KEV." \
+        "Reports are saved in ~/VulnGuard/reports/."
 }
 
-# Main
-
-# Validate number of arguments
-if [[ $# -gt 1 ]]; then
-    echo "Error: Expected at most one argument." >&2
-    echo "Use --help for usage information." >&2
-    exit 2
-fi
-
-# Check the scan environment
-if [[ $# -eq 0 ]]; then
-    printf 'Welcome to %s!\n' "$SCRIPT_NAME" || exit 1
-    check_environment
-    require_commands dpkg-query curl jq mktemp rm cat
+# Options work offline, even if the scan tools are missing.
+(( $# <= 1 )) || fail "Expected at most one argument. Use --help." 2
+if (( $# == 1 )); then
+    case "$1" in
+        --help) show_help || exit 1 ;;
+        --version) show_version || exit 1 ;;
+        *) fail "Unknown argument. Use --help." 2 ;;
+    esac
     exit 0
 fi
 
-# Handle command-line options
-case "$1" in
-    --help)
-        show_help || exit 1
-        exit 0
-        ;;
-    --version)
-        show_version || exit 1
-        exit 0
-        ;;
-    *)
-        echo "Error: Unknown argument." >&2
-        echo "Use --help for usage information." >&2
-        exit 2
-        ;;
-esac
+echo "Welcome to VulnGuard!" || exit 1
+for tool in grep dpkg-query curl jq; do
+    command -v "$tool" >/dev/null || fail "Missing command: $tool"
+done
+[[ -r /etc/os-release ]] || fail "Cannot read operating system information."
+grep -Eq "^ID=(kali|\"kali\"|'kali')$" /etc/os-release || fail "Kali Linux is required."
