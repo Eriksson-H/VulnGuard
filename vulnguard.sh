@@ -42,3 +42,17 @@ for tool in grep dpkg-query curl jq; do
 done
 [[ -r /etc/os-release ]] || fail "Cannot read operating system information."
 grep -Eq "^ID=(kali|\"kali\"|'kali')$" /etc/os-release || fail "Kali Linux is required."
+
+# Index installed packages by name. Keep each architecture and version.
+declare -A packages=()
+count=0
+format="\${db:Status-Status}\t\${Package}\t\${Architecture}\t\${Version}\n"
+dpkg-query -W -f="$format" |
+while IFS=$'\t' read -r status name arch version; do
+    [[ $status == installed ]] || continue
+    [[ $name =~ ^[a-z0-9][a-z0-9+.-]+$ && $arch =~ ^[a-z0-9-]+$ &&
+       $version =~ ^[A-Za-z0-9.+:~_-]+$ ]] || fail "Invalid package record."
+    packages[$name]+=" $arch=$version"
+    (( count += 1 ))
+done || fail "Cannot read installed packages."
+(( count > 0 )) || fail "No installed packages found."
