@@ -22,7 +22,7 @@ show_help() {
         "  --help       Display help" \
         "  --version    Display version" \
         "Run without options to check Kali packages against CISA KEV." \
-        "Reports are saved in ~/VulnGuard/reports/."
+        "Reports are saved in reports/ next to vunguard.sh."
 }
 
 # Options work offline, even if the scan tools are missing.
@@ -96,3 +96,24 @@ while IFS=$'\t' read -r product vendor vendors cve title; do
     done
 done || fail "Product matching failed."
 
+# Print results first so they remain visible even if saving fails.
+if [[ -z $matches ]]; then
+    matches="No potential product matches found."
+fi
+printf -v report '%s\n' "VulnGuard v$VERSION | Kali Linux | CISA KEV" \
+    "Installed packages: $count" "Potential package/CVE matches: ${#seen[@]}" \
+    "" "$matches" "Only dpkg packages were checked. Name differences can hide matches." \
+    "Verify versions and patches with the vendor. Zero matches do not guarantee safety."
+printf '%s' "$report" || fail "Cannot display results."
+
+# Create a private report directory next to the script.
+script_path=$(realpath -e -- "${BASH_SOURCE[0]}") || fail "Cannot locate script."
+dir="${script_path%/*}/reports"
+
+[[ -e $dir ]] || mkdir -m 700 -- "$dir" || fail "Cannot create report directory."
+[[ -d $dir && ! -L $dir && -O $dir && $(stat -c %a -- "$dir") == 700 ]] ||
+    fail "Report directory must be private (700) and owned by you."
+
+file=$(mktemp -- "$dir/vulnguard-XXXXXXXXXX.txt") || fail "Cannot create report."
+printf '%s' "$report" > "$file" || fail "Write failed. The report may be incomplete."
+printf 'Report saved to %q\n' "$file" || exit 1
