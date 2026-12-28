@@ -56,3 +56,24 @@ while IFS=$'\t' read -r status name arch version; do
     (( count += 1 ))
 done || fail "Cannot read installed packages."
 (( count > 0 )) || fail "No installed packages found."
+
+# Only the public catalog is requested. Send the response directly to jq.
+# Group product names so a name shared by multiple vendors can be skipped.
+catalog=$(curl -qfsS --proto '=https' --connect-timeout 10 --max-time 60 \
+    --max-filesize 20971520 "$URL" |
+    jq -ser '
+        def safe: type == "string" and test("\\S") and
+            (test("[[:cntrl:]\u007f-\u009f\u202a-\u202e\u2066-\u2069]") | not);
+        def key: gsub("^\\s+|\\s+$"; "") | ascii_downcase;
+        select(length == 1) | .[0] |
+        select((.vulnerabilities | type == "array") and
+               .count > 0 and .count == (.vulnerabilities | length)) |
+        select(all(.vulnerabilities[]; (.product | safe) and
+            (.vendorProject | safe) and (.cveID | safe and test("^CVE-[0-9]{4}-[0-9]{4,}$")))) |
+        .vulnerabilities | group_by(.product | key)[] |
+        (map(.vendorProject | key) | unique | length) as $vendors |
+        .[] | [(.product | key), .vendorProject, $vendors, .cveID,
+               (.vulnerabilityName | if safe then . else "Title unavailable" end)] | @tsv
+    ' 2>/dev/null) || fail "Could not download or validate CISA KEV."
+
+    
