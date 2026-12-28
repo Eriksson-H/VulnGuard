@@ -76,4 +76,23 @@ catalog=$(curl -qfsS --proto '=https' --connect-timeout 10 --max-time 60 \
                (.vulnerabilityName | if safe then . else "Title unavailable" end)] | @tsv
     ' 2>/dev/null) || fail "Could not download or validate CISA KEV."
 
-    
+    # Compare whole names locally. A name match cannot confirm an affected version.
+declare -A seen=()
+matches=""
+printf '%s\n' "$catalog" |
+while IFS=$'\t' read -r product vendor vendors cve title; do
+    candidates=()
+    if [[ $vendors == 1 && $product =~ ^[a-z0-9][a-z0-9+.-]+$ ]]; then
+        candidates+=("$product")
+    fi
+    case "${vendor,,}:$product" in
+        mozilla:firefox) candidates+=(firefox-esr) ;;
+        "apache:http server") candidates+=(apache2) ;;
+    esac
+    for name in "${candidates[@]}"; do
+        [[ -n ${packages[$name]:-} && -z ${seen[$name:$cve]:-} ]] || continue
+        seen[$name:$cve]=1
+        matches+="$name${packages[$name]} | $vendor $product | $cve | $title"$'\n'
+    done
+done || fail "Product matching failed."
+
