@@ -26,6 +26,34 @@ show_help() {
         ""
 }
 
+# Display error message and exit
+fail() {
+    printf 'Error: %s\n' "$1" >&2
+    exit "${2:-1}"
+}
+
+# Check required commands
+require_commands() {
+    local tool
+    for tool in "$@"; do
+        command -v "$tool" >/dev/null || fail "Missing command: $tool"
+    done
+}
+
+# Verify operating system
+check_environment() {
+    local line
+    [[ -r /etc/os-release ]] || fail "Cannot read operating system information."
+
+    while IFS= read -r line; do
+        case $line in
+            ID=kali|'ID="kali"'|"ID='kali'") return 0 ;;
+        esac
+    done < /etc/os-release
+
+    fail "This version supports Kali Linux only."
+}
+
 # Main
 
 # Validate number of arguments
@@ -35,9 +63,11 @@ if [[ $# -gt 1 ]]; then
     exit 2
 fi
 
-# Preserve existing default behavior
+# Check the scan environment
 if [[ $# -eq 0 ]]; then
     printf 'Welcome to %s!\n' "$SCRIPT_NAME" || exit 1
+    check_environment
+    require_commands dpkg-query curl jq mktemp rm cat
     exit 0
 fi
 
