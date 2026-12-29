@@ -5,6 +5,7 @@ shopt -s lastpipe   # Keep variables set by the final loop in a pipeline.
 umask 077
 export LC_ALL=C
 VERSION="0.2.0"
+MAX_CATALOG_AGE_DAYS=30
 URL="https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
 
 fail() {
@@ -22,7 +23,7 @@ show_help() {
         "  --help       Display help" \
         "  --version    Display version" \
         "Run without options to check Kali packages against CISA KEV." \
-        "Reports are saved in reports/ next to vunguard.sh."
+        "Reports are saved in reports/ next to vulnguard.sh."
 }
 
 # Options work offline, even if the scan tools are missing.
@@ -37,7 +38,7 @@ if (( $# == 1 )); then
 fi
 
 echo "Welcome to VulnGuard!" || exit 1
-for tool in grep dpkg-query curl jq; do
+for tool in grep dpkg-query curl jq realpath mkdir stat mktemp; do
     command -v "$tool" >/dev/null || fail "Missing command: $tool"
 done
 [[ -r /etc/os-release ]] || fail "Cannot read operating system information."
@@ -61,22 +62,41 @@ done || fail "Cannot read installed packages."
 # Group product names so a name shared by multiple vendors can be skipped.
 catalog=$(curl -qfsS --proto '=https' --connect-timeout 10 --max-time 60 \
     --max-filesize 20971520 "$URL" |
-    jq -ser '
+    jq -ser --argjson max_days "$MAX_CATALOG_AGE_DAYS" '
         def safe: type == "string" and test("\\S") and
             (test("[[:cntrl:]\u007f-\u009f\u202a-\u202e\u2066-\u2069]") | not);
         def key: gsub("^\\s+|\\s+$"; "") | ascii_downcase;
         select(length == 1) | .[0] |
+        # Parse UTC seconds separately because fromdateiso8601 rejects fractions.
+        (.dateReleased | capture("\\A(?<seconds>[0-9T:-]+)(?<fraction>\\.[0-9]+)?Z\\z")) as $date |
+        ($date.seconds + "Z") as $utc |
+        ($utc | fromdateiso8601) as $released |
+        # Reject invalid calendar dates that the parser normalizes.
+        select(($released | todateiso8601) == $utc) |
+        ("0" + ($date.fraction // "") | tonumber) as $fraction |
+        (now - ($released + $fraction)) as $age |
+        select($age >= 0) |
         select((.vulnerabilities | type == "array") and
                .count > 0 and .count == (.vulnerabilities | length)) |
         select(all(.vulnerabilities[]; (.product | safe) and
             (.vendorProject | safe) and (.cveID | safe and test("^CVE-[0-9]{4}-[0-9]{4,}$")))) |
-        .vulnerabilities | group_by(.product | key)[] |
-        (map(.vendorProject | key) | unique | length) as $vendors |
-        .[] | [(.product | key), .vendorProject, $vendors, .cveID,
-               (.vulnerabilityName | if safe then . else "Title unavailable" end)] | @tsv
+        ([.dateReleased, ($age > $max_days * 86400)] | @tsv),
+        (.vulnerabilities | group_by(.product | key)[] |
+            (map(.vendorProject | key) | unique | length) as $vendors |
+            .[] | [(.product | key), .vendorProject, $vendors, .cveID,
+                   (.vulnerabilityName | if safe then . else "Title unavailable" end)] | @tsv)
     ' 2>/dev/null) || fail "Could not download or validate CISA KEV."
 
-    # Compare whole names locally. A name match cannot confirm an affected version.
+# The first line contains catalog metadata, followed by vulnerability records.
+IFS=$'\t' read -r catalog_date outdated <<< "${catalog%%$'\n'*}" ||
+    fail "Cannot read CISA KEV release date."
+catalog="${catalog#*$'\n'}"
+if [[ $outdated == true ]]; then
+    printf 'Warning: CISA KEV catalog is older than %s days (released %s). Continuing scan.\n' \
+        "$MAX_CATALOG_AGE_DAYS" "$catalog_date" >&2
+fi
+
+# Compare whole names locally. A name match cannot confirm an affected version.
 declare -A seen=()
 matches=""
 printf '%s\n' "$catalog" |
@@ -101,6 +121,7 @@ if [[ -z $matches ]]; then
     matches="No potential product matches found."
 fi
 printf -v report '%s\n' "VulnGuard v$VERSION | Kali Linux | CISA KEV" \
+    "Catalog released: $catalog_date" \
     "Installed packages: $count" "Potential package/CVE matches: ${#seen[@]}" \
     "" "$matches" "Only dpkg packages were checked. Name differences can hide matches." \
     "Verify versions and patches with the vendor. Zero matches do not guarantee safety."
