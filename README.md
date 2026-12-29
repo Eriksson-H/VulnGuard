@@ -1,10 +1,9 @@
 # VulnGuard
 
 VulnGuard is a Bash script that compares installed packages
-with products in the [CISA Known Exploited Vulnerabilities (KEV) Catalog]
-(https://www.cisa.gov/known-exploited-vulnerabilities-catalog).
+with products in the [CISA Known Exploited Vulnerabilities (KEV) Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog).
 
->## Purpose and Goals
+## Purpose and Goals
 
 VulnGuard helps individuals and small organisations decide which software
 to check for security updates. It downloads the public catalog over HTTPS
@@ -13,6 +12,48 @@ and compares product names locally. Your package list stays on your computer.
 The goal is to give you a short list of potential matches to investigate.
 VulnGuard does not install updates or change system settings.
 See [VISION.md](VISION.md) for the project's long-term goals.
+
+## Flowchart
+
+```mermaid
+flowchart TD
+    A([Start]) --> B{Command-line arguments?}
+
+    B -->|--help| C[Display help]
+    B -->|--version| D[Display version]
+    B -->|Invalid arguments| E[Display error]
+    B -->|No arguments| F[Check dependencies and operating system]
+
+    C --> Z([Exit 0])
+    D --> Z
+    E --> X([Exit 2])
+
+    F --> G{Valid environment?}
+    G -->|No| Y([Exit 1])
+    G -->|Yes| H[Collect installed packages]
+
+    H --> I[Download CISA KEV Catalog]
+    I --> J{Valid catalog?}
+
+    J -->|No| Y
+    J -->|Yes| K{Older than 30 days?}
+
+    K -->|Yes| L[Display warning]
+    K -->|No| M[Match installed packages]
+    L --> M
+
+    M --> N[Display scan results]
+    N --> O[Save text report]
+
+    O --> P{Report saved?}
+    P -->|No| Y
+    P -->|Yes| Z
+
+    H -->|Collection failed| Y
+    I -->|Download failed| Y
+    M -->|Matching failed| Y
+    N -->|Output failed| Y
+```
 
 ## System Requirements
 
@@ -103,6 +144,8 @@ The script currently accepts a maximum of one argument.
 
 ## Example Output
 
+![VulnGuard scan results on Kali Linux](screenshots/vulnguard-scan.png)
+
 An example scan on Kali Linux produced the following results.
 
 ```text
@@ -129,9 +172,6 @@ Results go to standard output. Warnings and errors go to standard error.
 | `0` | Successful execution |
 | `1` | An operation failed, such as a dependency check, download or report write |
 | `2` | Invalid command-line usage |
-
-Error messages are written to standard error (stderr).
-Normal output is written to standard output (stdout).
 
 ## Security and Limitations
 
