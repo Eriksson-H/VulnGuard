@@ -131,7 +131,7 @@ catalog=$(curl -qfsS --proto '=https' --connect-timeout 10 --max-time 60 \
             # Count unique vendors for each product.
             (map(.vendorProject | key) | unique | length) as $vendors |
             # Extract and format vulnerability details for matching.
-            .[] | [(.product | key), .vendorProject, $vendors, .cveID,
+            .[] | [(.product | key), (.vendorProject | gsub("^\\s+|\\s+$"; "")), $vendors, .cveID,
                    (.vulnerabilityName | if safe then . else "Title unavailable" end)] | @tsv)
     # Hiding jq error messages.
     ' 2>/dev/null) || fail "Could not download or validate CISA KEV."
