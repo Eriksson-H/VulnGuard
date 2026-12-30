@@ -57,7 +57,16 @@ flowchart TD
 
 ## System Requirements
 
-VulnGuard v0.2.0 supports Kali Linux. A scan requires an internet connection,
+VulnGuard v0.2.0 supports Kali Linux only for scans. It checks for 'ID=kali' in '/etc/os-release'. Other Linux distributions, Windows and
+macOS are unsupported. If you run Kali in a virtual machine or under WSL,
+the scan covers only that Kali environment. 
+
+VulnGuard checks packages that dpkg lists as installed, including those
+installed with apt. It misses software installed outside dpkg, such as
+Python packages installed only with pip, Flatpak apps and manually
+unpacked programs.
+
+A scan requires an internet connection,
 an accurate system clock and permission to save reports next to the script.
 You can run it as a regular user without an API key.
 
@@ -167,6 +176,11 @@ installed package.
 Run `echo $?` immediately after the script to check the exit code.
 Results go to standard output. Warnings and errors go to standard error.
 
+By default, the terminal shows both scan results (stdout) and warnings
+or errors (stderr). The report includes the results and catalog date.
+VulnGuard sends warnings and errors only to stderr.
+If saving fails, the results may still be visible in the terminal.
+
 | Exit code | Description |
 |-----------|-------------|
 | `0` | Successful execution |
@@ -175,29 +189,40 @@ Results go to standard output. Warnings and errors go to standard error.
 
 ## Security and Limitations
 
-**Matching.** VulnGuard checks installed `dpkg` packages. It compares whole
-names after converting product names to lowercase and skips direct matches
-when several vendors share a product name. It also checks `firefox-esr`
-for Mozilla Firefox and `apache2` for Apache HTTP Server.
+Download limits. VulnGuard gives curl 10 seconds to connect and
+60 seconds in total, including connection time. The download limit is
+20,971,520 bytes (approximately 21 MB).
 
-A name match does not confirm that your installed version is vulnerable.
-Name differences can hide matches, and the KEV catalog covers only a subset
-of known vulnerabilities. Zero matches do not guarantee that the system is safe.
+Memory usage. jq loads the entire catalog into RAM to validate and
+group the records. Bash also keeps the package list and processed records
+in memory. The scan can use more RAM than the size of the download.
 
-**Catalog age.** The report shows when CISA released the catalog.
+Matching. VulnGuard compares whole package names with lowercase KEV
+product names. It also checks two specific mappings, Mozilla Firefox to
+firefox-esr and Apache HTTP Server to apache2.
+- False positives. A product name can match even when Kali has already
+  patched the installed version. VulnGuard displays the version but does
+  not check whether the CVE affects it.
+- False negatives. Different package and product names can hide a match.
+  VulnGuard also skips direct name matches when multiple vendors in the
+  catalog share a product name. This can hide a relevant CVE.
+KEV covers only a subset of known vulnerabilities. Zero matches do not
+guarantee that the system is safe.
+
+Catalog age. The report shows when CISA released the catalog.
 VulnGuard warns you and continues if the catalog is more than 30 days old.
 It stops if the release date is missing, invalid or in the future.
 
-**Report privacy.** Reports contain package names and versions. VulnGuard
-creates the report directory with permissions `700` and files with `600`.
-Git ignores `reports/` by default. Review reports before sharing them.
+Report privacy. Reports contain package names and versions. VulnGuard
+creates the report directory with permissions 700 and files with 600.
+Git ignores reports/ by default. Review reports before sharing them.
 
-**Trusted directory.** Run VulnGuard from a directory other users cannot
+Trusted directory. Run VulnGuard from a directory other users cannot
 modify. Anyone with write access to the project directory could replace
 the report directory between the permission check and the file write.
 
-**Incomplete reports.** A write failure or interruption can leave an empty
-or incomplete file in `reports/`. Only use reports from successful scans.
+Incomplete reports. A write failure or interruption can leave an empty
+or incomplete file in reports/. Only use reports from successful scans.
 
 ## Agent Skills
 
