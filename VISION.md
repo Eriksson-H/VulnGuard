@@ -50,6 +50,14 @@ small to medium sized businesses without a dedicated IT-department.
 
 ## Future Development
 
+Today, VulnGuard checks only packages registered as installed in
+dpkg. Plans for future versions include the following improvements.
+- Detect software installed through other package managers, including
+  pip and Flatpak, and explore ways to identify manual installations.
+- Use package aliases, vendor information, affected versions and
+  distribution patch data to reduce false positives and false negatives.
+- Expand --help to explain common errors and how to resolve them,
+  such as a missing dependency or a catalog download timeout.
 - Implement scheduled scans and automatic notifications
   based on user preferences.
 - Introduce AI-assisted analysis of security alerts,

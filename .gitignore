@@ -1,25 +1,7 @@
-# Log files
-*.log
-*.log.*
-
 # Generated reports
 /reports/
 *.txt
 *.csv
-
-# Allow test files
-!/tests/**/*.txt
-!/tests/**/*.csv
-
-# Allow documentation
-!/docs/**/*.txt
-!/docs/**/*.csv
-
-# Local software inventory
-/inventory/
-
-# Downloaded vulnerability data
-known_exploited_vulnerabilities.json
 
 # Environment files
 .env

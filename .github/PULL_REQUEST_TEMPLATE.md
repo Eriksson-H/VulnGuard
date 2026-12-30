@@ -1,57 +1,56 @@
 ## Description
 
-<!-- Describe the purpose of this pull request and why the changes
-     are needed. -->
+<!-- What problem does this change solve? Why does it matter? -->
 
 **PR author:** @
 
 ## Changes
 
-<!-- List the main changes introduced by this pull request. -->
+<!-- List the main changes. -->
 
 -
 
 ## Testing before PR
 
-<!-- List the tests performed before opening this pull request.
-     Compare expected and actual results. -->
+<!-- What did you check before opening this PR? Include commands or steps.
+     For documentation, describe what you compared or previewed. -->
 
 | Test | Expected result | Actual result | Status |
 |------|-----------------|---------------|--------|
 |      |                 |               |        |
 
-<!-- Use Passed, Failed, Skipped, Incomplete or N/A as status.
-     Explain failed, skipped, incomplete and N/A checks. -->
+<!-- Use Passed, Failed, Skipped, Incomplete or N/A.
+     Explain any result other than Passed. -->
 
 ## Developer Verification
 
-<!-- Describe how the developer verified the changes and test
-     results. State if verification is still pending. -->
+<!-- What did you check yourself? How did you confirm the results?
+     Mention anything you still need to verify. -->
 
 ## Known Issues and Security Risks
 
-<!-- Document known issues, unresolved security risks and failed
-     checks. Explicitly state if there are none. -->
+<!-- List known problems, failed checks and remaining risks.
+     Write "None identified" if you found none. -->
 
 ## AI Assistance
 
-<!-- Describe how AI contributed to the implementation.
-     Explicitly state if no AI assistance was used. -->
+<!-- If you used AI, name the tool and model and explain what it helped
+     with. Otherwise, write "No AI assistance" and remove the fields below. -->
 
 **AI tool and model:**
 
 **Contribution:**
 
-- [ ] The `ai-assisted` label has been applied, if applicable.
+- [ ] I applied the `ai-assisted` label.
 
 ## Agent Skills
 
-<!-- List the Agent Skills applied, summarize their findings
-     and describe how the results were verified.
-     Explicitly state if no Agent Skills were used. -->
+<!-- Which skills did you use? What did they find? How did you check
+     their findings? If you used none, write "No Agent Skills used". -->
 
 ## Related Issue
 
-<!-- Add the issue number after #. -->
+<!-- Add the issue number after #. Use "Refs" instead of "Closes"
+     if the issue should stay open after merge. -->
 
 Closes #
