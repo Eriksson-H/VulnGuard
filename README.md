@@ -97,7 +97,8 @@ chmod u+x vulnguard.sh
 ./vulnguard.sh --version
 ```
 
-VulnGuard uses `jq` to read the KEV catalog. Run `jq --version` to check
+VulnGuard uses the `jq` programming language to validate
+and process JSON data from the CISA KEV Catalog. Run `jq --version` to check
 whether it is installed. If the command is missing, install it on Kali Linux.
 
 ```bash
